@@ -10,7 +10,11 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-26-intel, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -52,13 +56,15 @@ jobs:
       - name: Enviar IPA como artefato
         uses: actions/upload-artifact@v4
         with:
-          name: AutoClicker-IPA
+          name: AutoClicker-IPA-${{ matrix.os }}
           path: AutoClicker.ipa
 
       - name: Publicar IPA em Release (download direto)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "ipa-build-${{ github.run_number }}" AutoClicker.ipa \
+          TAG="ipa-build-${{ github.run_number }}"
+          gh release create "$TAG" AutoClicker.ipa \
             --title "AutoClicker IPA (build ${{ github.run_number }})" \
-            --notes "IPA não assinado. Instale com AltStore/SideStore (eles assinam com seu Apple ID)."
+            --notes "IPA não assinado. Instale com AltStore/SideStore (eles assinam com seu Apple ID)." \
+            || gh release upload "$TAG" AutoClicker.ipa --clobber
