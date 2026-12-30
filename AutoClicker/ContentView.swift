@@ -53,7 +53,7 @@ struct ContentView: View {
         .onChange(of: points) { _ in save(points, key: Self.pointsKey) }
         .onChange(of: profiles) { _ in save(profiles, key: Self.profilesKey) }
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.json]) { result in
-            importProfiles(result)
+            importProfiles(result.map { [$0] })
         }
         .alert("Auto Clicker", isPresented: Binding(
             get: { alertMessage != nil },
